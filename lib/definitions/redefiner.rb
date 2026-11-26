@@ -107,13 +107,39 @@ module Low
           # Class methods are evaluated on the singleton class but "def self.method" would define a method on the
           # singleton class's own singleton class. So methods with a receiver are evaluated in the class instead.
           target = klass.singleton_class? && method_proxy.receiver? ? klass.attached_object : klass
-          target.class_eval(method_proxy.export, method_proxy.file_path, method_proxy.start_line)
+          evaluate_nested(target:, source: method_proxy.export, file_path: method_proxy.file_path, line: method_proxy.start_line)
 
           if class_proxy.private_start_line && method_proxy.start_line > class_proxy.private_start_line
             klass.send(:private, method_proxy.name)
           end
         end
 
+        nil
+      end
+
+      # A method evaluated with "class_eval" finds constants in its class but not in the modules the class is nested in,
+      # like "TrieNode" from "Rain::TrieNode", which Ruby finds for the method as written. So the method is evaluated
+      # inside each module and class of the target's name. The method still reports its own file and line.
+      def evaluate_nested(target:, source:, file_path:, line:)
+        namespaces = nesting(target:)
+        return target.class_eval(source, file_path, line) unless namespaces
+
+        opening = namespaces.map { |namespace| "#{namespace.is_a?(Class) ? 'class' : 'module'} #{namespace.name.split('::').last};" }
+        closing = ' end;' * namespaces.size
+        TOPLEVEL_BINDING.eval("#{opening.join(' ')} #{source}\n#{closing}", file_path, line)
+      end
+
+      # Each module and class in the target's name, like [Rain, Rain::TrieNode], or nil for an anonymous class.
+      def nesting(target:)
+        name = target.name
+        return nil if name.nil? || target.singleton_class?
+
+        parts = name.split('::')
+        namespaces = parts.each_index.map { |index| Object.const_get(parts[0..index].join('::')) }
+        return nil unless namespaces.last.equal?(target)
+
+        namespaces
+      rescue NameError
         nil
       end
     end

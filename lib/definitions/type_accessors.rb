@@ -55,6 +55,8 @@ module Low
 
     def define_type_reader(name:, expression:, location:)
       expression = register(name:, expression:, location:)
+      return define_untyped_reader(name:, expression:) unless LowType.config.type_checking
+
       proxy = ::Lowkey::ReturnProxy.new(name:, source: accessor_source(name:, location:), expression:)
 
       define_method(name) do
@@ -68,11 +70,24 @@ module Low
 
     def define_type_writer(name:, expression:, location:)
       expression = register(name:, expression:, location:)
+      return attr_writer(name) unless LowType.config.type_checking
+
       proxy = ::Lowkey::ParamProxy.new(name:, source: accessor_source(name:, location:), type: :pos_req, position: nil, expression:)
 
       define_method("#{name}=") do |value|
         expression.validate!(value:, proxy:)
         instance_variable_set("@#{name}", value)
+      end
+    end
+
+    # Without type checking a reader only returns its default value when nil, and one without a default is attr_reader.
+    def define_untyped_reader(name:, expression:)
+      return attr_reader(name) if expression.required?
+
+      define_method(name) do
+        value = instance_variable_get("@#{name}")
+        value = TypeAccessors.default_value(expression:) if value.nil?
+        value.is_a?(ValueExpression) ? value.value : value
       end
     end
 
