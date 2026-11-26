@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## Unreleased
+
+### Fixed
+
+- With `disable_mode = :strip`, a stripped method finds constants from the modules its class is in, like `TrieNode` in `Rain::TrieNode`
+- With type checking off, `type_reader`, `type_writer` and `type_accessor` don't check types on every read and write
+
 ## 1.7.0
 
 ### Added
