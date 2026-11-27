@@ -58,9 +58,10 @@ module Low
       return define_untyped_reader(name:, expression:) unless LowType.config.type_checking
 
       proxy = ::Lowkey::ReturnProxy.new(name:, source: accessor_source(name:, location:), expression:)
+      ivar = :"@#{name}" # Made once, rather than a new string on every read.
 
       define_method(name) do
-        value = instance_variable_get("@#{name}")
+        value = instance_variable_get(ivar)
         value = TypeAccessors.default_value(expression:) if value.nil?
 
         expression.validate!(value:, proxy:)
@@ -73,19 +74,22 @@ module Low
       return attr_writer(name) unless LowType.config.type_checking
 
       proxy = ::Lowkey::ParamProxy.new(name:, source: accessor_source(name:, location:), type: :pos_req, position: nil, expression:)
+      ivar = :"@#{name}"
 
       define_method("#{name}=") do |value|
         expression.validate!(value:, proxy:)
-        instance_variable_set("@#{name}", value)
+        instance_variable_set(ivar, value)
       end
     end
 
-    # Without type checking a reader only returns its default value when nil, and one without a default is attr_reader.
+    # Without type checking a reader only returns its default value when nil, so one without a default, or with nil as
+    # its default, like "Route | nil", is attr_reader.
     def define_untyped_reader(name:, expression:)
-      return attr_reader(name) if expression.required?
+      return attr_reader(name) if expression.required? || expression.default_value.nil?
 
+      ivar = :"@#{name}"
       define_method(name) do
-        value = instance_variable_get("@#{name}")
+        value = instance_variable_get(ivar)
         value = TypeAccessors.default_value(expression:) if value.nil?
         value.is_a?(ValueExpression) ? value.value : value
       end

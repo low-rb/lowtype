@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## Unreleased
+
+### Fixed
+
+- A type reader or writer no longer makes a new string on every call to find its instance variable
+- With type checking off, a reader whose default is nil, like `type_accessor route: Route | nil`, is a plain `attr_reader`
+
 ## 1.7.1
 
 ### Fixed
