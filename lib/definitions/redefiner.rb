@@ -120,12 +120,16 @@ module Low
       # A method evaluated with "class_eval" finds constants in its class but not in the modules the class is nested in,
       # like "TrieNode" from "Rain::TrieNode", which Ruby finds for the method as written. So the method is evaluated
       # inside each module and class of the target's name. The method still reports its own file and line.
+      # A method in "class << self" is evaluated inside "class << self" in its class, so it finds its class's constants
+      # too, like "BODY_METHODS" in "Low::RequestParser", rather than only the singleton class's.
       def evaluate_nested(target:, source:, file_path:, line:)
-        namespaces = nesting(target:)
+        singleton = target.singleton_class? && target.attached_object.is_a?(Module)
+        namespaces = nesting(target: singleton ? target.attached_object : target)
         return target.class_eval(source, file_path, line) unless namespaces
 
         opening = namespaces.map { |namespace| "#{namespace.is_a?(Class) ? 'class' : 'module'} #{namespace.name.split('::').last};" }
-        closing = ' end;' * namespaces.size
+        opening << 'class << self;' if singleton
+        closing = ' end;' * opening.size
         TOPLEVEL_BINDING.eval("#{opening.join(' ')} #{source}\n#{closing}", file_path, line)
       end
 

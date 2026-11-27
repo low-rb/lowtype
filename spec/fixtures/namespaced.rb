@@ -17,6 +17,15 @@ module LowNamespace
       def self.sibling_class(name = String)
         [Sibling, name]
       end
+
+      GREETING = 'Hi'
+
+      class << self
+        # Finds its own class's constant and a sibling, as Ruby does inside "class << self".
+        def greeting(name = String)
+          [GREETING, Sibling, name]
+        end
+      end
     end
   end
 end

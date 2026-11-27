@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## Unreleased
+
+### Fixed
+
+- With `disable_mode = :strip`, a method in `class << self` finds its class's constants, like `BODY_METHODS` in `Low::RequestParser`
+
 ## 1.7.2
 
 ### Fixed

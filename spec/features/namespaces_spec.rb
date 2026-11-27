@@ -19,4 +19,10 @@ RSpec.describe LowNamespace::Inner::Namespaced do
       expect(described_class.sibling_class('Cher')).to eq([LowNamespace::Sibling, 'Cher'])
     end
   end
+
+  describe '.greeting' do
+    it "finds its class's constants inside class << self" do
+      expect(described_class.greeting('Cher')).to eq(['Hi', LowNamespace::Sibling, 'Cher'])
+    end
+  end
 end
