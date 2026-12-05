@@ -84,6 +84,7 @@ module Low
           raise NameError, "Unknown return type '#{rp.value}' for #{rp.scope} at #{rp.file_path}:#{rp.start_line}"
         end
 
+        expression = NilClass if expression.nil?
         expression = TypeExpression.new(type: expression) unless expression.is_a?(TypeExpression)
 
         return_proxy.expression = expression

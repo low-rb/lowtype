@@ -71,5 +71,43 @@ RSpec.describe ReturnTypes do
     end
   end
 
+  describe '#nil_return_type' do
+    it 'returns nil' do
+      expect(subject.nil_return_type(nil)).to eq(nil)
+    end
+
+    it 'defines return type expression' do
+      subject.nil_return_type(nil)
+      expect(class_proxy[:nil_return_type].return_proxy.expression.types).to eq([NilClass])
+    end
+
+    context 'when the return value does not validate the return type expression' do
+      let(:error_message) { "Invalid return type 'Integer' for method 'nil_return_type'. Valid types: 'NilClass'" }
+
+      it 'raises a return type error', type_checking: true do
+        expect { subject.nil_return_type(123) }.to raise_error(Low::ReturnTypeError, error_message)
+      end
+    end
+  end
+
+  describe '#nil_class_return_type' do
+    it 'returns nil' do
+      expect(subject.nil_class_return_type(nil)).to eq(nil)
+    end
+
+    it 'defines return type expression' do
+      subject.nil_class_return_type(nil)
+      expect(class_proxy[:nil_class_return_type].return_proxy.expression.types).to eq([NilClass])
+    end
+
+    context 'when the return value does not validate the return type expression' do
+      let(:error_message) { "Invalid return type 'Integer' for method 'nil_class_return_type'. Valid types: 'NilClass'" }
+
+      it 'raises a return type error', type_checking: true do
+        expect { subject.nil_class_return_type(123) }.to raise_error(Low::ReturnTypeError, error_message)
+      end
+    end
+  end
+
   # TODO: Return type that is literally a type (should probably pass). Test both basic type and complex type.
 end

@@ -47,6 +47,7 @@ module Low
     def validate!(value:, proxy:) # rubocop:disable Metrics
       if value.nil?
         return true if @default_value.nil?
+        return true if @types.include?(NilClass)
         raise proxy.error_type, proxy.error_message(value:) if required?
       end
 

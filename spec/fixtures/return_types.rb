@@ -21,4 +21,12 @@ class ReturnTypes
   def arg_and_nilable_return_value(greeting) -> { String | nil }
     greeting
   end
+
+  def nil_return_type(value) -> { nil }
+    value
+  end
+
+  def nil_class_return_type(value) -> { NilClass }
+    value
+  end
 end
